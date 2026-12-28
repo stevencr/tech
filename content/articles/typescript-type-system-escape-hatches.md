@@ -129,7 +129,13 @@ That distinction matters for configuration APIs. If silently accepting unknown k
 
 Variance describes how a type constructor changes its assignability relationship when its type parameter changes.
 
-Assume `Dog` is a subtype of `Animal`.
+Assume `Dog` and `Cat` are subtypes of `Animal`:
+
+~~~ts
+interface Animal { name: string }
+interface Dog extends Animal { bark(): void }
+interface Cat extends Animal { meow(): void }
+~~~
 
 - **Covariant**: if `Dog` is a subtype of `Animal`, then `Producer<Dog>` is a subtype of `Producer<Animal>`.
 - **Contravariant**: the relationship reverses for `Consumer<T>`.
@@ -199,12 +205,14 @@ This exception helps generic types such as mutable arrays remain broadly compati
 Consider covariance for a mutable array:
 
 ~~~ts
-const dogs: Dog[] = [new Dog()];
+// Assume `dogs` is a mutable Dog[] supplied by another part of the program.
+declare const dogs: Dog[];
+declare const cat: Cat;
+
 const animals: Animal[] = dogs; // accepted
+animals.push(cat);
 
-animals.push(new Cat());
-
-const dog = dogs[1]; // statically Dog, actually Cat
+const dog = dogs[dogs.length - 1]; // statically Dog, actually Cat
 ~~~
 
 The assignment is convenient, but mutation through the wider alias violates the narrower view. A fully sound mutable collection would need invariance or a more sophisticated ownership discipline.
@@ -589,3 +597,14 @@ That is the trade-off: TypeScript is designed to make ordinary JavaScript develo
 The best TypeScript code does not try to make every value look safe with an assertion. It creates a small number of explicit trust boundaries, keeps mutation under control, uses variance intentionally, and models domain states so invalid combinations are difficult to express.
 
 **The type checker is a very useful reviewer. It is not the owner of your data.**
+
+
+## Further reading
+
+The most useful references are the TypeScript team's own explanations of compatibility and control-flow analysis:
+
+- [Type Compatibility](https://www.typescriptlang.org/docs/handbook/type-compatibility.html) — structural assignability, function compatibility, bivariance and the documented soundness trade-offs.
+- [TypeScript 2.6 release notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-6.html) — the motivation and method exception behind `strictFunctionTypes`.
+- [Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html) — how control-flow analysis and type guards refine types.
+- [TypeScript Design Goals](https://github.com/microsoft/TypeScript/wiki/TypeScript-Design-Goals) — why runtime erasure, JavaScript compatibility and an erasable structural type system are foundational constraints.
+- [The `strictFunctionTypes` TSConfig option](https://www.typescriptlang.org/tsconfig/strictFunctionTypes.html) — a concise reference for the compiler switch and its effect.
